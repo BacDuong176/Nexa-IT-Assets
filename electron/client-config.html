@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITAM - Kết nối máy chủ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      padding: 32px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: #2563eb;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    h1 { font-size: 20px; font-weight: 700; color: #fff; }
+    p.subtitle { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 8px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
+    .hint { font-size: 12px; color: #64748b; margin-top: 6px; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #1d4ed8; }
+    .status {
+      margin-top: 16px;
+      font-size: 13px;
+      text-align: center;
+      color: #f87171;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">💻</div>
+      <div>
+        <h1>IT Asset Management</h1>
+        <p class="subtitle">Bản Máy Khách (Client)</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="serverIp">Địa chỉ IP hoặc tên miền Máy chủ ITAM</label>
+      <input type="text" id="serverIp" placeholder="Ví dụ: 192.168.1.15 hoặc localhost" autofocus>
+      <div class="hint">Xem địa chỉ IP hiển thị trên cửa sổ <b>ITAM Server Agent</b> (máy chủ) rồi dán vào đây (vd: 192.168.1.15:3001). Cổng mặc định là 3001.</div>
+    </div>
+
+    <button id="connectBtn" onclick="connect()">Kết nối vào hệ thống</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    ipcRenderer.invoke('get-saved-ip').then(savedIp => {
+      if (savedIp) {
+        document.getElementById('serverIp').value = savedIp;
+      }
+    });
+
+    function connect() {
+      const input = document.getElementById('serverIp').value.trim();
+      const status = document.getElementById('status');
+      if (!input) {
+        status.innerText = 'Vui lòng nhập địa chỉ IP của máy chủ!';
+        status.style.display = 'block';
+        return;
+      }
+      status.innerText = 'Đang kiểm tra kết nối...';
+      status.style.color = '#38bdf8';
+      status.style.display = 'block';
+      ipcRenderer.send('connect-server', input);
+    }
+
+    document.getElementById('serverIp').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') connect();
+    });
+
+    ipcRenderer.on('connect-failed', (event, message) => {
+      const status = document.getElementById('status');
+      status.innerText = message || 'Không thể kết nối đến máy chủ! Vui lòng kiểm tra lại IP hoặc tường lửa.';
+      status.style.color = '#f87171';
+      status.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,25 @@
+appId: com.itam.client
+productName: ITAM Client
+directories:
+  output: dist-client
+files:
+  - electron/main.js
+  - electron/main-client.js
+  - electron/client-config.html
+  - electron/icon.ico
+  - package.json
+extraMetadata:
+  main: electron/main-client.js
+win:
+  icon: electron/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "ITAM-Client-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "ITAM Client"

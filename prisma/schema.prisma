@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  role         String   @default("TECHNICIAN")
+  createdAt    DateTime @default(now())
+  handovers    AssetAssignment[] @relation("HandoverBy")
+}
+
+model Employee {
+  id                 String              @id @default(cuid())
+  employeeCode       String              @unique
+  fullName           String
+  email              String              @unique
+  department         String
+  position           String
+  status             String              @default("ACTIVE")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  assetAssignments   AssetAssignment[]
+  licenseAssignments LicenseAssignment[]
+}
+
+model HardwareAsset {
+  id                 String              @id @default(cuid())
+  assetTag           String              @unique
+  serialNumber       String?
+  name               String
+  category           String
+  brand              String?
+  model              String?
+  specifications     String?
+  purchaseDate       DateTime?
+  warrantyExpiry     DateTime?
+  status             String              @default("AVAILABLE")
+  notes              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  assignments        AssetAssignment[]
+  maintenanceLogs    MaintenanceLog[]
+  licenseAssignments LicenseAssignment[]
+}
+
+model SoftwareLicense {
+  id             String              @id @default(cuid())
+  softwareName   String
+  licenseKey     String
+  vendor         String?
+  seatsTotal     Int                 @default(1)
+  seatsUsed      Int                 @default(0)
+  purchaseDate   DateTime?
+  expirationDate DateTime?
+  status         String              @default("ACTIVE")
+  notes          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  assignments    LicenseAssignment[]
+}
+
+model LicenseAssignment {
+  id              String          @id @default(cuid())
+  licenseId       String
+  license         SoftwareLicense @relation(fields: [licenseId], references: [id])
+  employeeId      String?
+  employee        Employee?       @relation(fields: [employeeId], references: [id])
+  hardwareAssetId String?
+  hardwareAsset   HardwareAsset?  @relation(fields: [hardwareAssetId], references: [id])
+  assignedDate    DateTime        @default(now())
+  notes           String?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+}
+
+model AssetAssignment {
+  id               String        @id @default(cuid())
+  assetId          String
+  asset            HardwareAsset @relation(fields: [assetId], references: [id])
+  employeeId       String
+  employee         Employee      @relation(fields: [employeeId], references: [id])
+  type             String
+  handoverDate     DateTime
+  returnDate       DateTime?
+  handoverByUserId String
+  handoverBy       User          @relation("HandoverBy", fields: [handoverByUserId], references: [id])
+  handoverNotes    String?
+  returnNotes      String?
+  status           String        @default("ACTIVE")
+  createdAt        DateTime      @default(now())
+}
+
+model MaintenanceLog {
+  id               String        @id @default(cuid())
+  assetId          String
+  asset            HardwareAsset @relation(fields: [assetId], references: [id])
+  issueDescription String
+  repairCost       Float?
+  serviceProvider  String?
+  startDate        DateTime
+  completedDate    DateTime?
+  status           String        @default("IN_PROGRESS")
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Branding {
+  id        Int      @id
+  name      String
+  color     String
+  logo      Bytes?
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  actorId   String
+  actorName String
+  method    String
+  resource  String
+  stage     String
+  status    Int?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

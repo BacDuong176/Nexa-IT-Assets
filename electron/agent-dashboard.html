@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITAM Server Agent - Đang chạy 24/7</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .brand-text p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #34d399;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .content {
+      flex: 1;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ip-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .ip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ip-name {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .ip-address {
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .copy-btn {
+      padding: 6px 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .db-path {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box p.val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+    .stat-box p.lbl {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+      border: none;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .tray-hint {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>ITAM Server Agent</h1>
+        <p>Hệ thống Quản lý Tài sản CNTT (Máy chủ 24/7)</p>
+      </div>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      <span id="serverStatus">ĐANG CHẠY 24/7</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Network & IP Addresses -->
+    <div class="card">
+      <div class="card-title">
+        <span>🌐</span> Địa chỉ IP & Cổng kết nối Client (Mạng LAN)
+      </div>
+      <div id="ipList" class="ip-list">
+        <div class="ip-item">
+          <div class="ip-info">
+            <span class="ip-name">Đang tải địa chỉ mạng...</span>
+            <span class="ip-address">http://127.0.0.1:3001</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Database Info -->
+    <div class="card">
+      <div class="card-title">
+        <span>💾</span> Cơ sở dữ liệu mặc định (C:\Program Files\ITAM)
+      </div>
+      <div class="db-path">
+        <span id="dbPath">C:\Program Files\ITAM\database\itam.db</span>
+        <button class="copy-btn" onclick="copyText('dbPath')">Sao chép</button>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊</span> Trạng thái Máy chủ
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <p class="lbl">Cổng dịch vụ</p>
+          <p class="val" id="portVal">3001</p>
+        </div>
+        <div class="stat-box">
+          <p class="lbl">Thời gian chạy</p>
+          <p class="val" id="uptimeVal">0 phút</p>
+        </div>
+        <div class="stat-box">
+          <p class="lbl">Chế độ</p>
+          <p class="val" style="color: #34d399;">Server 24/7</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="footer-actions">
+      <button class="btn btn-primary" onclick="openBrowser()">
+        🌐 Mở Web Quản trị
+      </button>
+      <button class="btn btn-secondary" onclick="minimizeToTray()">
+        📥 Chạy ngầm (Khay hệ thống)
+      </button>
+    </div>
+    <p class="tray-hint">💡 Khi đóng cửa sổ, Agent vẫn tiếp tục chạy ngầm 24/7 dưới Khay hệ thống (System Tray).</p>
+  </div>
+
+  <script>
+    const { ipcRenderer, shell } = require('electron');
+
+    let currentUrl = 'http://localhost:3001';
+
+    function renderServerInfo(data) {
+      if (!data) return;
+      const { port, ips, dbPath } = data;
+      if (port) document.getElementById('portVal').innerText = port;
+      if (dbPath) document.getElementById('dbPath').innerText = dbPath;
+
+      const ipListEl = document.getElementById('ipList');
+      if (ips && ips.length > 0) {
+        currentUrl = `http://${ips[0].ip}:${port}`;
+        ipListEl.innerHTML = ips.map((item, idx) => `
+          <div class="ip-item">
+            <div class="ip-info">
+              <span class="ip-name">${item.iface} ${idx === 0 ? '(Chính)' : ''}</span>
+              <span class="ip-address" id="ip_${idx}">http://${item.ip}:${port}</span>
+            </div>
+            <button class="copy-btn" onclick="copyDirect('http://${item.ip}:${port}')">Sao chép URL</button>
+          </div>
+        `).join('');
+      } else {
+        ipListEl.innerHTML = `
+          <div class="ip-item">
+            <div class="ip-info">
+              <span class="ip-name">Localhost</span>
+              <span class="ip-address">http://localhost:${port}</span>
+            </div>
+            <button class="copy-btn" onclick="copyDirect('http://localhost:${port}')">Sao chép URL</button>
+          </div>
+        `;
+      }
+    }
+
+    ipcRenderer.on('server-info', (event, data) => {
+      renderServerInfo(data);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ipcRenderer.invoke('get-server-info').then(data => {
+        renderServerInfo(data);
+      }).catch(() => {});
+    });
+
+    ipcRenderer.on('uptime-update', (event, seconds) => {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      let text = '';
+      if (h > 0) text += `${h}h `;
+      text += `${m}m ${s}s`;
+      document.getElementById('uptimeVal').innerText = text;
+    });
+
+    function openBrowser() {
+      ipcRenderer.send('open-browser');
+    }
+
+    function minimizeToTray() {
+      ipcRenderer.send('minimize-to-tray');
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text);
+      alert('Đã sao chép đường dẫn: ' + text);
+    }
+
+    function copyDirect(text) {
+      navigator.clipboard.writeText(text);
+      alert('Đã sao chép địa chỉ IP & Port: ' + text + '\n\nBạn có thể dán vào máy Client để kết nối!');
+    }
+  </script>
+</body>
+</html>

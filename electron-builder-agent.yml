@@ -1,0 +1,41 @@
+appId: com.itam.agent
+productName: ITAM Server Agent
+directories:
+  output: dist-agent
+asar: false
+files:
+  - electron/main.js
+  - electron/main-server.js
+  - electron/agent-dashboard.html
+  - electron/tray-icon.png
+  - electron/icon.ico
+  - electron/node.exe
+  - .next/**/*
+  - prisma/**/*
+  - node_modules/.prisma/**/*
+  - node_modules/**/*
+  - package.json
+  - .env
+extraResources:
+  - from: "node_modules/.prisma"
+    to: "app/node_modules/.prisma"
+  - from: "prisma"
+    to: "app/prisma"
+extraMetadata:
+  main: electron/main-server.js
+win:
+  icon: electron/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "ITAM-Server-Agent-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "ITAM Server Agent"
+  include: "electron/installer.nsh"
+

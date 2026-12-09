@@ -1,0 +1,34 @@
+appId: com.itam.server
+productName: ITAM Server
+directories:
+  output: dist-server
+asar: false
+files:
+  - electron/main.js
+  - electron/main-server.js
+  - electron/node.exe
+  - .next/**/*
+  - prisma/**/*
+  - node_modules/.prisma/**/*
+  - node_modules/**/*
+  - package.json
+  - .env
+extraResources:
+  - from: "node_modules/.prisma"
+    to: "app/node_modules/.prisma"
+  - from: "prisma"
+    to: "app/prisma"
+extraMetadata:
+  main: electron/main-server.js
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "ITAM-Server-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "ITAM Server"
